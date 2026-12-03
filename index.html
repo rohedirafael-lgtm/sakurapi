@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SakuRapi - Manage Your Money, Build Your Future</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+  <section id="onboardingOverlay" class="onboarding-overlay hidden" aria-label="Pengenalan Awal SakuRapi">
+    <div class="onboarding-card">
+      <div class="onboarding-hero-top">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+          <div>
+            <div style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85;">SakuRapi • Teen Planner</div>
+            <h1 style="font-size:1.4rem;font-weight:900;line-height:1.22;margin-top:0.2rem;">
+              Pilihan <span class="sticker-yellow">Tepat</span> buat kelola uang saku!
+            </h1>
+          </div>
+          <svg width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+            <defs>
+              <linearGradient id="onbGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00880F"/>
+                <stop offset="100%" stop-color="#0088CC"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="18" fill="white"/>
+            <rect x="14" y="18" width="36" height="28" rx="8" fill="url(#onbGrad)"/>
+            <circle cx="41" cy="32" r="3.5" fill="#FFE600"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="onboarding-body">
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;">
+          Manage Your Money, Build Your Future. Yuk atur profil singkatmu (opsional, bisa dilewati kapan saja).
+        </p>
+
+        <form id="onboardingForm">
+          <div class="form-group">
+            <label class="form-label" for="onbNameInput">1. Nama Panggilan (Opsional)</label>
+            <input type="text" id="onbNameInput" class="form-control" maxlength="50" placeholder="Contoh: Raka, Nisa, atau Budi">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="onbIncomeInput">2. Uang Saku / Pemasukan Bulanan (Rp, Opsional)</label>
+            <input type="text" inputmode="numeric" id="onbIncomeInput" class="form-control" placeholder="Contoh: 1.000.000">
+            <div class="preset-chips">
+              <button type="button" class="chip-btn" data-income-preset="500000">Rp500.000</button>
+              <button type="button" class="chip-btn" data-income-preset="1000000">Rp1.000.000</button>
+              <button type="button" class="chip-btn" data-income-preset="1500000">Rp1.500.000</button>
+              <button type="button" class="chip-btn" data-income-preset="2000000">Rp2.000.000</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">3. Metode Anggaran Pilihan</span>
+            <div class="radio-cards">
+              <label class="radio-card">
+                <input type="radio" id="onbMethod503020" name="onbBudgetMethod" value="50-30-20" checked>
+                <div>
+                  <div style="font-weight:800;font-size:0.86rem;">Metode 50/30/20 (Paling Populer)</div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">50% Kebutuhan, 30% Keinginan, 20% Tabungan &amp; Investasi.</div>
+                </div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" id="onbMethod8020" name="onbBudgetMethod" value="80-20">
+                <div>
+                  <div style="font-weight:800;font-size:0.86rem;">Metode 80/20 (Simpel &amp; Fleksibel)</div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">20% Tabungan di awal, 80% untuk seluruh pengeluaran.</div>
+                </div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" id="onbMethodZeroBased" name="onbBudgetMethod" value="zero-based">
+                <div>
+                  <div style="font-weight:800;font-size:0.86rem;">Zero-Based Budgeting (Detail Rp0)</div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">Setiap rupiah uang sakumu punya tugas jelas hingga sisa Rp0.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.65rem;margin-top:1.25rem;flex-wrap:wrap;">
+            <button type="button" id="skipOnboardingBtn" class="btn btn-outline">Lewati Dulu</button>
+            <button type="submit" class="btn btn-primary" style="flex:1;">Mulai Kelola Uangku</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell" data-page="dashboard">
+
+    <aside class="sidebar" aria-label="Navigasi Utama">
+      <div class="brand-box">
+        <span class="brand-logo"><i data-lucide="wallet"></i></span>
+        <div>
+          <div class="brand-name">SakuRapi</div>
+          <div class="brand-tagline">Manage Your Money, Build Your Future</div>
+        </div>
+      </div>
+      <ul class="nav-list">
+        <li>
+          <button type="button" class="nav-btn active" data-nav="dashboard">
+            <i data-lucide="home"></i>
+            <span>Beranda</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-nav="transactions">
+            <i data-lucide="receipt"></i>
+            <span>Transaksi</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-nav="budget">
+            <i data-lucide="percent"></i>
+            <span>Anggaran</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-nav="savings">
+            <i data-lucide="piggy-bank"></i>
+            <span>Target Tabungan</span>
+          </button>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-label">Metode anggaran pilihan</div>
+        <div id="sidebarMethodText" class="sidebar-footer-value">Metode 50/30/20</div>
+        <button type="button" class="btn btn-soft btn-sm" data-action="goto-budget">Atur Anggaran</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-header">
+        <form id="heroSearchForm" class="search-pill-bar" role="search">
+          <i data-lucide="search"></i>
+          <input type="search" id="heroSearchInput" class="search-pill-input" placeholder="Cari transaksi, makan, tabungan, atau anggaran...">
+        </form>
+
+        <div class="header-actions">
+          <button type="button" id="themeToggleBtn" class="circle-header-btn" title="Ganti Mode Terang/Gelap" aria-label="Ganti Mode Tampilan">
+            <i data-lucide="moon"></i>
+          </button>
+          <button type="button" id="openSettingsBtn" class="profile-avatar-btn" title="Profil &amp; Pengaturan" aria-label="Buka Profil dan Pengaturan">
+            <span id="headerAvatarInitial" class="avatar-circle">T</span>
+            <span id="headerProfileName" class="sr-only">Teman Hemat</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="subpageHeaderBanner" class="subpage-banner hidden">
+        <h2 id="headerPageTitle" class="page-heading">Beranda Keuangan</h2>
+        <p id="headerPageSubtitle" class="page-subheading">Ringkasan arus kas, progres anggaran, dan kebiasaan menabungmu</p>
+      </div>
+
+      <section id="view-dashboard" class="page-view">
+
+        <div class="super-hero">
+          <div class="hero-split">
+            <div>
+              <h2 class="hero-headline">
+                Pilihan <span class="sticker-yellow">Tepat</span><br>
+                buat semua<br>
+                kebutuhanmu
+              </h2>
+              <div class="hero-greeting-pill">
+                <span id="dashGreetingTitle">Halo, Teman Hemat!</span>
+              </div>
+              <p id="dashGreetingSub" class="sr-only">Manage Your Money, Build Your Future.</p>
+            </div>
+
+            <div class="hero-art-wrap" aria-hidden="true">
+              <svg class="hero-art-svg" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="sideGrad" x1="0" y1="0" x2="220" y2="165" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="100%" stop-color="#DCFCE7"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="132" cy="84" r="64" fill="rgba(255,255,255,0.22)"/>
+                <g transform="rotate(-7 148 80)">
+                  <rect x="112" y="16" width="76" height="128" rx="16" fill="#0F172A"/>
+                  <rect x="117" y="22" width="66" height="116" rx="12" fill="url(#sideGrad)"/>
+                  <rect x="125" y="34" width="50" height="24" rx="7" fill="#00AA13"/>
+                  <rect x="131" y="42" width="26" height="5" rx="2.5" fill="#FFE600"/>
+                  <rect x="125" y="66" width="50" height="10" rx="5" fill="#BBF7D0"/>
+                  <rect x="125" y="82" width="38" height="10" rx="5" fill="#BAE6FD"/>
+                  <circle cx="164" cy="114" r="11" fill="#00AA13"/>
+                  <path d="M160 114L163 117L169 111" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <rect x="28" y="76" width="84" height="60" rx="16" fill="#006B0C"/>
+                <rect x="24" y="70" width="84" height="60" rx="16" fill="#00AA13" stroke="#FFFFFF" stroke-width="2.5"/>
+                <rect x="78" y="90" width="34" height="20" rx="10" fill="#0088CC"/>
+                <circle cx="90" cy="100" r="4" fill="#FFE600"/>
+                <circle cx="56" cy="52" r="15" fill="#F59E0B" stroke="#FEF08A" stroke-width="3"/>
+                <text x="56" y="57" text-anchor="middle" fill="white" font-size="12" font-weight="900" font-family="Inter, sans-serif">Rp</text>
+                <circle cx="96" cy="44" r="12" fill="#FFE600" stroke="#101820" stroke-width="2"/>
+                <path d="M92 44H100M96 40V48" stroke="#101820" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="hero-highlight-row">
+            <div class="hero-outline-card">
+              <div class="hero-card-illus inc">
+                <i data-lucide="trending-up"></i>
+              </div>
+              <div class="hero-card-body">
+                <div class="hero-card-label">Pemasukan</div>
+                <div id="dashMonthlyIncome" class="hero-card-val">Rp0</div>
+                <div id="dashIncomeMeta" class="hero-card-meta">Target: Rp0</div>
+              </div>
+            </div>
+
+            <div class="hero-outline-card">
+              <div class="hero-card-illus exp">
+                <i data-lucide="shopping-bag"></i>
+              </div>
+              <div class="hero-card-body">
+                <div class="hero-card-label">Pengeluaran</div>
+                <div id="dashMonthlyExpenses" class="hero-card-val">Rp0</div>
+                <div id="dashExpenseMeta" class="hero-card-meta">Bulan ini</div>
+              </div>
+            </div>
+
+            <div class="hero-outline-card">
+              <div class="hero-card-illus sav">
+                <i data-lucide="piggy-bank"></i>
+              </div>
+              <div class="hero-card-body">
+                <div class="hero-card-label">Tabungan</div>
+                <div id="dashTotalSavings" class="hero-card-val">Rp0</div>
+                <div id="dashSavingsRateMeta" class="hero-card-meta">Rasio: 0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <main class="content-area">
+          <div class="wallet-bar">
+            <div class="wallet-left">
+              <div class="wallet-icon-circle">
+                <i data-lucide="wallet"></i>
+              </div>
+              <div>
+                <div id="dashTotalBalance" class="wallet-balance-num">Rp0</div>
+                <div id="dashNetCashFlowMeta" class="wallet-coins-sub">Arus Kas Bersih: Rp0</div>
+              </div>
+            </div>
+
+            <div class="wallet-actions-right">
+              <button type="button" class="wallet-action-item" data-action="open-expense-modal" aria-label="Catat Pengeluaran">
+                <span class="action-circle"><i data-lucide="arrow-up"></i></span>
+                <span>Keluar</span>
+              </button>
+              <button type="button" class="wallet-action-item" data-action="open-income-modal" aria-label="Catat Pemasukan">
+                <span class="action-circle"><i data-lucide="plus"></i></span>
+                <span>Top Up</span>
+              </button>
+              <button type="button" class="wallet-action-item" data-action="goto-savings" aria-label="Buka Tabungan">
+                <span class="action-circle">
+                  <i data-lucide="more-horizontal"></i>
+                  <span id="walletGoalsCountDot" class="notif-red-dot">3</span>
+                </span>
+                <span>Lainnya</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="super-menu-grid" aria-label="Pintasan Fitur SakuRapi">
+            <button type="button" class="super-menu-btn" data-action="quick-allowance">
+              <div class="squircle-box mint">
+                <span class="promo-black-tag">Cepat!</span>
+                <i data-lucide="banknote"></i>
+              </div>
+              <span class="super-menu-label">Uang Saku</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="quick-expense-food">
+              <div class="squircle-box rose">
+                <span class="promo-black-tag">Harian</span>
+                <i data-lucide="utensils"></i>
+              </div>
+              <span class="super-menu-label">Makan &amp; Jajan</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="quick-method-50">
+              <div class="squircle-box mint">
+                <span class="promo-black-tag">50/30/20</span>
+                <i data-lucide="pie-chart"></i>
+              </div>
+              <span class="super-menu-label">Aturan 50/30</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="quick-method-80">
+              <div class="squircle-box amber">
+                <span class="promo-black-tag">80/20</span>
+                <i data-lucide="zap"></i>
+              </div>
+              <span class="super-menu-label">Simpel 80/20</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="quick-method-zb">
+              <div class="squircle-box rose">
+                <span class="promo-black-tag">Rp0!</span>
+                <i data-lucide="check-square"></i>
+              </div>
+              <span class="super-menu-label">Zero-Based</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="quick-filter-needs">
+              <div class="squircle-box sky">
+                <i data-lucide="file-text"></i>
+              </div>
+              <span class="super-menu-label">Cek Kebutuhan</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="open-create-goal">
+              <div class="squircle-box lilac">
+                <span class="promo-black-tag">Impian</span>
+                <i data-lucide="target"></i>
+              </div>
+              <span class="super-menu-label">Target Baru</span>
+            </button>
+
+            <button type="button" class="super-menu-btn" data-action="open-settings">
+              <div class="squircle-box more-dots">
+                <i data-lucide="layout-grid"></i>
+              </div>
+              <span class="super-menu-label">Pengaturan</span>
+            </button>
+          </div>
+
+          <button type="button" class="green-strip-banner" data-action="goto-budget">
+            <div class="strip-left">
+              <span class="strip-plus-badge">+</span>
+              <span id="greenStripBudgetText" class="strip-text">Cek sisa anggaran bulan ini. Yuk, kelola sekarang!</span>
+            </div>
+            <span class="strip-arrow-circle"><i data-lucide="arrow-right"></i></span>
+          </button>
+
+          <div class="section-heading-row">
+            <h3 class="section-big-title">Lebih cepat pantau anggaranmu</h3>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-income-modal">Catat Pemasukan</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="open-expense-modal">Catat Pengeluaran</button>
+            </div>
+          </div>
+
+          <div class="equal-grid">
+            <div class="card card-dotted">
+              <div class="brand-mini-tag">sakubudget</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+                <div style="font-weight:800;font-size:0.96rem;">Sisa Anggaran Pengeluaran</div>
+                <span id="dashMethodBadge" class="badge badge-primary">Metode 50/30/20</span>
+              </div>
+              <div id="dashBudgetRemainingText" style="font-size:1.4rem;font-weight:900;margin-bottom:0.55rem;">Rp0</div>
+              <div class="progress-track" style="margin-bottom:0.5rem;">
+                <div id="dashBudgetProgressBar" class="progress-fill" style="width:0%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span id="dashBudgetProgressCaption" class="card-subtitle">Terpakai Rp0 dari Rp0</span>
+                <button type="button" class="btn btn-soft btn-sm" data-action="goto-budget">Kelola Anggaran</button>
+              </div>
+            </div>
+
+            <div class="card card-dotted">
+              <div class="brand-mini-tag">sakutabung</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+                <div style="font-weight:800;font-size:0.96rem;">Progres Target Tabungan</div>
+                <button type="button" class="btn btn-soft btn-sm" data-action="goto-savings">Lihat Semua</button>
+              </div>
+              <div id="dashSavingsSummaryList"></div>
+            </div>
+          </div>
+
+          <div class="section-heading-row">
+            <h3 class="section-big-title">Tips pintar sesuai datamu</h3>
+          </div>
+          <div id="dashTipsContainer" class="tips-list"></div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="bar-chart-3" style="width:18px;height:18px;color:var(--primary);"></i> Pemasukan vs Pengeluaran</div>
+                  <div class="card-subtitle">Tren arus kas 6 bulan terakhir</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="dashIncomeExpenseChart"></canvas>
+                <div id="dashIncExpChartEmpty" class="chart-empty">
+                  <i data-lucide="bar-chart-2" style="width:26px;height:26px;margin-bottom:0.35rem;"></i>
+                  <span>Grafik tampil otomatis setelah ada catatan transaksi.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i data-lucide="pie-chart" style="width:18px;height:18px;color:var(--accent-blue);"></i> Distribusi Pengeluaran</div>
+                  <div class="card-subtitle">Porsi belanja per kategori bulan ini</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="dashCategoryChart"></canvas>
+                <div id="dashCatChartEmpty" class="chart-empty">
+                  <i data-lucide="pie-chart" style="width:26px;height:26px;margin-bottom:0.35rem;"></i>
+                  <span>Belum ada pengeluaran bulan ini.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Transaksi Terbaru</div>
+                <div class="card-subtitle">5 aktivitas pemasukan dan pengeluaran terakhir</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-action="goto-transactions">Semua Transaksi</button>
+            </div>
+            <div id="dashRecentTxContainer" class="tx-list"></div>
+          </div>
+        </main>
+      </section>
+
+      <section id="view-transactions" class="page-view hidden">
+        <div class="content-area padded-top">
+          <div class="activity-head">
+            <div class="activity-tabs" role="tablist" aria-label="Filter Jenis Transaksi">
+              <button type="button" class="activity-tab active" data-type-tab="all">Semua</button>
+              <button type="button" class="activity-tab" data-type-tab="income">Pemasukan</button>
+              <button type="button" class="activity-tab" data-type-tab="expense">Pengeluaran</button>
+              <button type="button" class="activity-tab" data-type-tab="needs">Kebutuhan</button>
+              <button type="button" class="activity-tab" data-type-tab="wants">Keinginan</button>
+            </div>
+            <div class="activity-head-actions">
+              <button type="button" class="btn btn-success btn-sm" data-action="open-income-modal">
+                <i data-lucide="plus"></i> Pemasukan
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="open-expense-modal">
+                <i data-lucide="minus"></i> Pengeluaran
+              </button>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <label class="chip-search">
+              <i data-lucide="search"></i>
+              <input type="search" id="filterSearchInput" placeholder="Cari nama, kategori, atau catatan...">
+            </label>
+            <select id="filterCategorySelect" class="chip-select" aria-label="Filter Kategori">
+              <option value="all">Semua Kategori</option>
+            </select>
+            <select id="filterMonthSelect" class="chip-select" aria-label="Filter Bulan">
+              <option value="all">Semua Bulan</option>
+            </select>
+            <select id="filterSortSelect" class="chip-select" aria-label="Urutkan Transaksi">
+              <option value="newest">Terbaru</option>
+              <option value="oldest">Terlama</option>
+            </select>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-icon"><i data-lucide="wallet"></i></span>
+            <div class="summary-item">
+              <span class="summary-label">Pemasukan</span>
+              <strong id="txFilterIncomeSum" class="summary-val income">Rp0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Pengeluaran</span>
+              <strong id="txFilterExpenseSum" class="summary-val expense">Rp0</strong>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Selisih</span>
+              <strong id="txFilterNetSum" class="summary-val">Rp0</strong>
+            </div>
+            <span id="txResultCountBadge" class="badge badge-primary">0 Transaksi</span>
+          </div>
+
+          <div id="transactionsListContainer" class="tx-list activity-grid"></div>
+        </div>
+      </section>
+
+      <section id="view-budget" class="page-view hidden">
+        <div class="content-area padded-top">
+          <div class="month-nav-bar">
+            <div class="month-selector-controls">
+              <button type="button" id="budgetPrevMonthBtn" class="icon-btn" title="Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <div id="budgetMonthLabel" class="month-label">Desember 2026</div>
+              <button type="button" id="budgetNextMonthBtn" class="icon-btn" title="Bulan Berikutnya" aria-label="Bulan Berikutnya">
+                <i data-lucide="chevron-right"></i>
+              </button>
+              <button type="button" id="budgetJumpCurrentBtn" class="btn btn-soft btn-sm hidden">Bulan Ini</button>
+            </div>
+
+            <button type="button" id="editBudgetIncomeBtn" class="btn btn-outline btn-sm">
+              <i data-lucide="edit-3"></i> Ubah Pemasukan Anggaran
+            </button>
+          </div>
+
+          <div class="method-tabs" role="tablist" aria-label="Pilih Metode Anggaran">
+            <button type="button" class="method-card-btn active" data-budget-method="50-30-20">
+              <div class="method-card-title">
+                <span>1. Aturan 50/30/20</span>
+                <i data-lucide="sliders" style="width:16px;height:16px;color:var(--primary);"></i>
+              </div>
+              <p class="method-card-desc">50% Kebutuhan, 30% Keinginan, dan 20% Tabungan &amp; Investasi.</p>
+            </button>
+
+            <button type="button" class="method-card-btn" data-budget-method="80-20">
+              <div class="method-card-title">
+                <span>2. Aturan 80/20</span>
+                <i data-lucide="zap" style="width:16px;height:16px;color:var(--accent-blue);"></i>
+              </div>
+              <p class="method-card-desc">Sisihkan 20% Tabungan di awal, 80% untuk Kebutuhan &amp; Keinginan.</p>
+            </button>
+
+            <button type="button" class="method-card-btn" data-budget-method="zero-based">
+              <div class="method-card-title">
+                <span>3. Zero-Based</span>
+                <i data-lucide="check-square" style="width:16px;height:16px;color:var(--success);"></i>
+              </div>
+              <p class="method-card-desc">Beri setiap rupiah tujuan spesifik hingga uang tersisa = Rp0.</p>
+            </button>
+          </div>
+
+          <div id="budgetOverspendWarning" class="alert-banner danger hidden"></div>
+
+          <div class="two-col-grid">
+            <div class="card budget-flash">
+              <div class="brand-mini-tag">sakuplan</div>
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Ringkasan Anggaran Bulanan</div>
+                  <div class="card-subtitle">Rencana alokasi vs pengeluaran aktual</div>
+                </div>
+              </div>
+
+              <div class="equal-grid" style="margin-bottom:0.85rem;">
+                <div class="flash-tile">
+                  <span class="alloc-num-label">Pemasukan Bulanan</span>
+                  <span id="bovMonthlyIncome" class="alloc-num-val" style="font-size:0.98rem;">Rp0</span>
+                </div>
+                <div class="flash-tile">
+                  <span class="alloc-num-label">Total Dialokasikan</span>
+                  <span id="bovTotalAllocated" class="alloc-num-val" style="font-size:0.98rem;">Rp0</span>
+                </div>
+                <div class="flash-tile">
+                  <span class="alloc-num-label">Pengeluaran Aktual</span>
+                  <span id="bovActualExpenses" class="alloc-num-val" style="font-size:0.98rem;color:var(--danger);">Rp0</span>
+                </div>
+                <div class="flash-tile">
+                  <span class="alloc-num-label">Sisa Anggaran Belanja</span>
+                  <span id="bovRemainingBudget" class="alloc-num-val" style="font-size:0.98rem;">Rp0</span>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;font-size:0.82rem;">
+                <span>Alokasi Tabungan &amp; Investasi: <strong id="bovSavingsAllocation">Rp0</strong></span>
+              </div>
+              <div class="progress-track" style="margin-bottom:0.35rem;">
+                <div id="bovProgressBar" class="progress-fill green" style="width:0%"></div>
+              </div>
+              <div id="bovProgressText" class="card-subtitle">0% dari batas anggaran pengeluaran</div>
+            </div>
+
+            <div class="card budget-soft">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Rencana vs Realisasi</div>
+                  <div class="card-subtitle">Perbandingan target dan transaksi nyata</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="budgetCompareChart"></canvas>
+                <div id="budgetChartEmpty" class="chart-empty">
+                  <i data-lucide="bar-chart" style="width:26px;height:26px;margin-bottom:0.35rem;"></i>
+                  <span>Masukkan nominal pemasukan bulanan untuk melihat grafik alokasi.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="budgetMethodDetailContainer"></div>
+        </div>
+      </section>
+
+      <section id="view-savings" class="page-view hidden">
+        <div class="content-area padded-top">
+          <div class="card card-dotted" style="margin-bottom:1.25rem;">
+            <div class="brand-mini-tag">sakusimpan</div>
+            <div class="card-header" style="margin-bottom:0.65rem;">
+              <div>
+                <div class="card-title">Ringkasan Simpanan &amp; Dana Masa Depan</div>
+                <div class="card-subtitle">Saldo tersedia siap ditabung: <strong id="savAvailBalanceEl">Rp0</strong></div>
+              </div>
+              <span id="savRateBadgeEl" class="badge badge-success">Rasio Menabung Bulan Ini: 0%</span>
+            </div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0.85rem;">
+              <div>
+                <span class="card-subtitle">Total Seluruh Tabungan</span>
+                <div id="savTotalAllEl" style="font-size:1.65rem;font-weight:900;color:var(--primary);">Rp0</div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" id="openTransferCategoryBtn" class="btn btn-outline btn-sm">
+                  <i data-lucide="repeat"></i> Pindah Antar Kategori
+                </button>
+                <button type="button" id="openAddGoalBtn" class="btn btn-primary btn-sm">
+                  <i data-lucide="plus"></i> Buat Target Tabungan
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-heading-row">
+            <h3 class="section-big-title">Kategori Simpanan</h3>
+          </div>
+          <div class="savings-cat-grid">
+            <div class="savings-cat-card">
+              <div class="cat-medallion mint"><i data-lucide="wallet-cards"></i></div>
+              <div class="cat-name">Tabungan Umum</div>
+              <p class="card-subtitle">Simpanan fleksibel untuk rencana rutin.</p>
+              <div id="savGeneralVal" class="cat-amount">Rp0</div>
+              <div class="cat-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-action="acc-add-fund" data-id="generalSavings">+ Setor</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="acc-withdraw-fund" data-id="generalSavings">- Tarik</button>
+              </div>
+            </div>
+            <div class="savings-cat-card">
+              <div class="cat-medallion amber"><i data-lucide="shield"></i></div>
+              <div class="cat-name">Dana Darurat</div>
+              <p class="card-subtitle">Jaring pengaman untuk kondisi mendesak.</p>
+              <div id="savEmergencyVal" class="cat-amount">Rp0</div>
+              <div class="cat-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-action="acc-add-fund" data-id="emergencyFund">+ Setor</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="acc-withdraw-fund" data-id="emergencyFund">- Tarik</button>
+              </div>
+            </div>
+            <div class="savings-cat-card">
+              <div class="cat-medallion sky"><i data-lucide="sprout"></i></div>
+              <div class="cat-name">Alokasi Investasi</div>
+              <p class="card-subtitle">Kategori perencanaan dana masa depan.</p>
+              <div id="savInvestmentVal" class="cat-amount">Rp0</div>
+              <div class="edu-note">
+                <strong>Info Edukasi:</strong> Ini hanya pencatatan rencana alokasi dana, bukan jual-beli instrumen nyata. Pahami risiko naik-turunnya nilai dan utamakan Dana Darurat.
+              </div>
+              <div class="cat-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="acc-add-fund" data-id="investmentAllocation">+ Setor</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="acc-withdraw-fund" data-id="investmentAllocation">- Tarik</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-heading-row">
+            <h3 class="section-big-title">Target Tabungan Impian</h3>
+            <button type="button" class="btn btn-soft btn-sm" data-action="open-create-goal">Buat Target</button>
+          </div>
+          <div id="savingsGoalsContainer" class="goals-grid"></div>
+        </div>
+      </section>
+    </div>
+
+
+  </div>
+
+  <div id="transactionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="txModalTitle" class="modal-title">Catat Transaksi</h3>
+        <button type="button" id="closeTxModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="segmented-switch">
+        <button type="button" id="txSwitchIncome" class="seg-btn income">Pemasukan</button>
+        <button type="button" id="txSwitchExpense" class="seg-btn expense active">Pengeluaran</button>
+      </div>
+
+      <form id="transactionForm">
+        <div id="txExpenseTypeGroup" class="form-group">
+          <span class="form-label">Jenis Pengeluaran</span>
+          <div class="segmented-switch" style="margin-bottom:0;">
+            <button type="button" id="txExpNeedsBtn" class="seg-btn neutral active">Kebutuhan (Needs)</button>
+            <button type="button" id="txExpWantsBtn" class="seg-btn neutral">Keinginan (Wants)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label id="txNameLabel" class="form-label" for="txNameInput">Nama Pengeluaran</label>
+          <input type="text" id="txNameInput" class="form-control" maxlength="80" placeholder="Contoh: Makan siang di kantin" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txAmountInput">Nominal (Rp)</label>
+          <input type="text" inputmode="numeric" id="txAmountInput" class="form-control" placeholder="Contoh: 25.000" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txCategoryInput">Kategori</label>
+          <select id="txCategoryInput" class="form-select"></select>
+        </div>
+
+        <div id="txCustomCategoryWrap" class="form-group hidden">
+          <label class="form-label" for="txCustomCategoryInput">Nama Kategori Baru</label>
+          <input type="text" id="txCustomCategoryInput" class="form-control" maxlength="40" placeholder="Tulis kategori kustom...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txDateInput">Tanggal</label>
+          <input type="date" id="txDateInput" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txNotesInput">Catatan (Opsional)</label>
+          <input type="text" id="txNotesInput" class="form-control" maxlength="180" placeholder="Tambahkan keterangan singkat...">
+        </div>
+
+        <div id="txFormError" class="form-error"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelTxModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="zbCategoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="zbModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="zbModalTitle" class="modal-title">Tambah Pos Kategori</h3>
+        <button type="button" id="closeZbModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="zbCategoryForm">
+        <div class="form-group">
+          <label class="form-label" for="zbCatNameInput">Nama Kategori</label>
+          <input type="text" id="zbCatNameInput" class="form-control" maxlength="50" placeholder="Contoh: Ekstrakurikuler / Kuota Internet" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="zbCatGroupSelect">Kelompok Pos</label>
+          <select id="zbCatGroupSelect" class="form-select">
+            <option value="needs">Kebutuhan (Needs)</option>
+            <option value="wants">Keinginan (Wants)</option>
+            <option value="savings">Tabungan &amp; Investasi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="zbCatAmountInput">Alokasi Anggaran (Rp)</label>
+          <input type="text" inputmode="numeric" id="zbCatAmountInput" class="form-control" placeholder="Contoh: 100.000" required>
+        </div>
+        <div id="zbCatFormError" class="form-error"></div>
+        <div class="modal-footer">
+          <button type="button" id="cancelZbModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="budgetIncomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Atur Pemasukan Anggaran Bulan Ini</h3>
+        <button type="button" id="closeBudgetIncomeModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="budgetIncomeForm">
+        <div class="form-group">
+          <label class="form-label" for="budgetIncomeModalInput">Total Pemasukan / Uang Saku Bulanan (Rp)</label>
+          <input type="text" inputmode="numeric" id="budgetIncomeModalInput" class="form-control" placeholder="Contoh: 1.000.000" required>
+          <p class="form-hint">Nilai ini menjadi dasar perhitungan alokasi 50/30/20, 80/20, dan Zero-Based pada bulan terpilih.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelBudgetIncomeModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Nominal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="goalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="goalModalTitle" class="modal-title">Buat Target Tabungan Baru</h3>
+        <button type="button" id="closeGoalModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="goalForm">
+        <div class="form-group">
+          <label class="form-label" for="goalNameInput">Nama Target</label>
+          <input type="text" id="goalNameInput" class="form-control" maxlength="70" placeholder="Contoh: Beli Laptop / Sepeda Baru" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalTargetInput">Target Nominal (Rp)</label>
+          <input type="text" inputmode="numeric" id="goalTargetInput" class="form-control" placeholder="Contoh: 5.000.000" required>
+        </div>
+        <div id="goalCurrentWrap">
+          <div class="form-group">
+            <label class="form-label" for="goalCurrentInput">Tabungan Saat Ini (Rp, Opsional)</label>
+            <input type="text" inputmode="numeric" id="goalCurrentInput" class="form-control" placeholder="Contoh: 2.000.000 (kosongkan jika Rp0)">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalSourceSelect">Sumber Tabungan Awal</label>
+            <select id="goalSourceSelect" class="form-select">
+              <option value="external">Tabungan Sebelumnya (Uang Luar Saldo Utama)</option>
+              <option value="balance">Potong dari Saldo Tersedia Saat Ini</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalDateInput">Target Tanggal Tercapai (Opsional)</label>
+          <input type="date" id="goalDateInput" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalDescInput">Deskripsi / Motivasi Singkat (Opsional)</label>
+          <input type="text" id="goalDescInput" class="form-control" maxlength="160" placeholder="Contoh: Untuk menunjang tugas sekolah dan desain">
+        </div>
+        <div id="goalFormError" class="form-error"></div>
+        <div class="modal-footer">
+          <button type="button" id="cancelGoalModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="savingsFundModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="savingsFundModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="savingsFundModalTitle" class="modal-title">Kelola Tabungan</h3>
+        <button type="button" id="closeSavingsFundModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <p id="savingsFundSubtitle" class="card-subtitle" style="margin-bottom:1rem;"></p>
+
+      <form id="savingsFundForm">
+        <div class="form-group">
+          <label class="form-label" for="savingsFundAmountInput">Nominal (Rp)</label>
+          <input type="text" inputmode="numeric" id="savingsFundAmountInput" class="form-control" placeholder="Contoh: 100.000" required>
+        </div>
+
+        <div id="savingsFundSourceGroup" class="form-group">
+          <label class="form-label" for="savingsFundSourceSelect">Sumber Dana</label>
+          <select id="savingsFundSourceSelect" class="form-select">
+            <option value="balance">Dari Saldo Tersedia (Transfer Tabungan)</option>
+            <option value="external">Setoran Baru (Uang Tunai / Celengan Luar Saldo)</option>
+          </select>
+        </div>
+
+        <div id="savingsFundDestGroup" class="form-group hidden">
+          <label class="form-label" for="savingsFundDestSelect">Tujuan Penarikan</label>
+          <select id="savingsFundDestSelect" class="form-select">
+            <option value="balance">Kembalikan ke Saldo Tersedia</option>
+            <option value="external">Tarik Tunai Langsung (Di Luar Saldo)</option>
+          </select>
+        </div>
+
+        <div id="savingsFundEduNote" class="edu-note hidden" style="margin-bottom:0.9rem;">
+          <strong>Pengingat Risiko Investasi:</strong> Alokasi ini adalah pencatatan rencana dana masa depan (bukan transaksi pasar modal/kripto). Selalu pelajari profil risiko sebelum berinvestasi nyata.
+        </div>
+
+        <div id="savingsFundError" class="form-error"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelSavingsFundModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Konfirmasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="categoryTransferModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Pindah Antar Kategori Simpanan</h3>
+        <button type="button" id="closeTransferModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <p class="card-subtitle" style="margin-bottom:1rem;">Memindahkan dana antar kategori simpanan tidak dihitung sebagai pengeluaran dan tidak memotong saldo utama dua kali.</p>
+      <form id="categoryTransferForm">
+        <div class="form-group">
+          <label class="form-label" for="transferFromSelect">Dari Kategori</label>
+          <select id="transferFromSelect" class="form-select">
+            <option value="generalSavings">Tabungan Umum</option>
+            <option value="emergencyFund">Dana Darurat</option>
+            <option value="investmentAllocation">Alokasi Investasi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="transferToSelect">Ke Kategori</label>
+          <select id="transferToSelect" class="form-select">
+            <option value="emergencyFund">Dana Darurat</option>
+            <option value="generalSavings">Tabungan Umum</option>
+            <option value="investmentAllocation">Alokasi Investasi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="transferAmountInput">Nominal Pindah (Rp)</label>
+          <input type="text" inputmode="numeric" id="transferAmountInput" class="form-control" placeholder="Contoh: 50.000" required>
+        </div>
+        <div id="transferFormError" class="form-error"></div>
+        <div class="modal-footer">
+          <button type="button" id="cancelTransferModalBtn" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Pindahkan Dana</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card modal-lg profile-sheet">
+      <div class="profile-hero">
+        <h3 id="settingsModalTitle" class="modal-title">Profil</h3>
+        <button type="button" id="closeSettingsModalBtn" class="mini-icon-btn" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="profile-card">
+        <span id="profileAvatarInitial" class="profile-avatar">T</span>
+        <div>
+          <div id="profileCardName" class="profile-name">Teman Hemat</div>
+          <div id="profileCardMeta" class="profile-meta">Metode 50/30/20</div>
+        </div>
+      </div>
+      <div class="profile-strip">
+        <i data-lucide="star"></i>
+        <span id="profileStripText">Rasio menabung bulan ini 0%</span>
+      </div>
+
+      <form id="settingsForm">
+        <div class="pref-label">Preferensi</div>
+        <div class="pref-list">
+          <label class="pref-row" for="setProfileNameInput">
+            <i data-lucide="user"></i>
+            <span>Nama panggilan</span>
+            <input type="text" id="setProfileNameInput" class="form-control" maxlength="50" placeholder="Nama panggilanmu">
+          </label>
+          <label class="pref-row" for="setMonthlyIncomeInput">
+            <i data-lucide="banknote"></i>
+            <span>Uang saku bulanan (Rp)</span>
+            <input type="text" inputmode="numeric" id="setMonthlyIncomeInput" class="form-control" placeholder="Contoh: 1.000.000">
+          </label>
+          <label class="pref-row" for="setPreferredMethodSelect">
+            <i data-lucide="percent"></i>
+            <span>Metode anggaran</span>
+            <select id="setPreferredMethodSelect" class="form-select">
+              <option value="50-30-20">Metode 50/30/20</option>
+              <option value="80-20">Metode 80/20</option>
+              <option value="zero-based">Zero-Based Budgeting</option>
+            </select>
+          </label>
+          <div class="pref-row">
+            <i data-lucide="sun-moon"></i>
+            <span>Tampilan</span>
+            <div class="segmented-switch">
+              <button type="button" id="setLightThemeBtn" class="seg-btn neutral active">Terang</button>
+              <button type="button" id="setDarkThemeBtn" class="seg-btn neutral">Gelap</button>
+            </div>
+          </div>
+          <button type="button" id="resetAllDataBtn" class="pref-row">
+            <i data-lucide="rotate-ccw"></i>
+            <span>Reset data</span>
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="modal-footer settings-footer">
+          <span id="settingsSaveStatus" class="form-hint">Semua perubahan tersimpan otomatis.</span>
+          <button type="button" id="cancelSettingsModalBtn" class="btn btn-primary">Selesai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmDialogModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="confirmDialogTitle" class="modal-title">Konfirmasi</h3>
+      </div>
+      <p id="confirmDialogMessage" style="font-size:0.9rem;color:var(--text-secondary);"></p>
+      <div class="modal-footer">
+        <button type="button" id="confirmDialogCancelBtn" class="btn btn-outline">Batal</button>
+        <button type="button" id="confirmDialogOkBtn" class="btn btn-danger">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/transactions.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/savings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
